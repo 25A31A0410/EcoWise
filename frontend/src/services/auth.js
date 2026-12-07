@@ -1,4 +1,6 @@
-const API_URL = 'http://localhost:5000/api'
+const API_URL =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) ||
+  'http://localhost:5000/api'
 
 async function registerUser(name, email, password) {
 
@@ -76,6 +78,9 @@ function logoutUser() {
 
   localStorage.removeItem('ecowise_token')
   localStorage.removeItem('ecowise_user')
+
+  window.dispatchEvent(new Event('ecowiseLogout'))
+  window.dispatchEvent(new Event('wishlistUpdated'))
 }
 
 

@@ -4,12 +4,8 @@ import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 
 import {
-  getWishlist
+  fetchWishlistProducts
 } from '../services/wishlist'
-
-import {
-  getProducts
-} from '../services/api'
 
 
 function Wishlist() {
@@ -32,53 +28,44 @@ function Wishlist() {
   ] = useState('')
 
 
-  async function loadWishlist() {
+  useEffect(() => {
 
-    try {
+    let cancelled = false
 
-      setLoading(true)
+    async function loadWishlist() {
 
-      setError('')
+      try {
 
-      const products =
-        await getProducts()
+        const savedProducts =
+          await fetchWishlistProducts()
 
-      const savedIds =
-        getWishlist()
+        if (!cancelled) {
+          setWishlistProducts(savedProducts)
+          setError('')
+        }
 
+      } catch (err) {
 
-      const savedProducts =
-        products.filter(
-          (product) =>
-            savedIds.includes(product.id)
+        console.error(
+          'Unable to load wishlist:',
+          err
         )
 
+        if (!cancelled) {
+          setError(
+            err.message || 'Unable to load your wishlist from the EcoWise server.'
+          )
+        }
 
-      setWishlistProducts(
-        savedProducts
-      )
+      } finally {
 
-    } catch (err) {
+        if (!cancelled) {
+          setLoading(false)
+        }
 
-      console.error(
-        'Unable to load wishlist:',
-        err
-      )
-
-      setError(
-        'Unable to load your wishlist from the EcoWise server.'
-      )
-
-    } finally {
-
-      setLoading(false)
+      }
 
     }
-
-  }
-
-
-  useEffect(() => {
 
     loadWishlist()
 
@@ -97,6 +84,8 @@ function Wishlist() {
 
 
     return () => {
+
+      cancelled = true
 
       window.removeEventListener(
         'wishlistUpdated',

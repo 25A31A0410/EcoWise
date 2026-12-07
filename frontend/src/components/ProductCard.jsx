@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import calculateEcoScore from '../services/ecoScore'
+import { getToken } from '../services/auth'
 
 import {
   addToWishlist,
   removeFromWishlist,
-  isInWishlist
+  isInWishlist,
+  syncWishlist
 } from '../services/wishlist'
 
 
@@ -35,16 +37,39 @@ function ProductCard(props) {
       id ? isInWishlist(id) : false
     )
 
+  const [wishlistUpdating, setWishlistUpdating] =
+    useState(false)
+
 
   /*
-    Check the real wishlist whenever
-    the page/route changes.
+    Sync wishlist from backend when logged in
+    and update status across route changes.
   */
   useEffect(() => {
 
-    setWishlisted(
-      id ? isInWishlist(id) : false
-    )
+    let cancelled = false
+
+    async function refreshWishlist() {
+      if (getToken()) {
+        try {
+          await syncWishlist()
+        } catch (error) {
+          console.error('Wishlist sync error:', error)
+        }
+      }
+
+      if (!cancelled) {
+        setWishlisted(
+          id ? isInWishlist(id) : false
+        )
+      }
+    }
+
+    refreshWishlist()
+
+    return () => {
+      cancelled = true
+    }
 
   }, [id, location.pathname])
 
@@ -119,21 +144,25 @@ function ProductCard(props) {
     calculateEcoScore(product)
 
 
-  function handleWishlist() {
+  async function handleWishlist() {
 
-    if (!id) {
+    if (!id || wishlistUpdating) {
       return
     }
 
+    setWishlistUpdating(true)
 
-    if (wishlisted) {
-
-      removeFromWishlist(id)
-
-    } else {
-
-      addToWishlist(id)
-
+    try {
+      if (wishlisted) {
+        await removeFromWishlist(id)
+      } else {
+        await addToWishlist(id)
+      }
+    } catch (error) {
+      console.error('Wishlist update failed:', error)
+      alert(error.message || 'Unable to update wishlist')
+    } finally {
+      setWishlistUpdating(false)
     }
 
   }
@@ -218,6 +247,7 @@ function ProductCard(props) {
       <button
         className="wishlist-button"
         onClick={handleWishlist}
+        disabled={wishlistUpdating}
       >
 
         {wishlisted

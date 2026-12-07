@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { loginUser } from '../services/auth'
+import { mergeGuestWishlist } from '../services/wishlist'
 
 function Login() {
 const [email, setEmail] = useState('')
@@ -26,6 +27,12 @@ try {
     'ecowise_user',
     JSON.stringify(data.user)
   )
+
+  try {
+    await mergeGuestWishlist()
+  } catch (mergeError) {
+    console.error('Guest wishlist merge warning:', mergeError)
+  }
 
   alert('Login successful!')
 

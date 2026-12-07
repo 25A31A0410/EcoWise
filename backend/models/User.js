@@ -19,6 +19,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       select: false
+    },
+    wishlist: {
+      type: [Number],
+      default: []
     }
   },
   { timestamps: true }

@@ -6,6 +6,7 @@ const cors = require('cors')
 
 const productRoutes = require('./routes/productRoutes')
 const userRoutes = require('./routes/userRoutes')
+const wishlistRoutes = require('./routes/wishlistRoutes')
 
 const {
   notFound,
@@ -28,6 +29,8 @@ app.get('/', (req, res) => {
 app.use('/api/products', productRoutes)
 
 app.use('/api/users', userRoutes)
+
+app.use('/api/wishlist', wishlistRoutes)
 
 app.use(notFound)
 
