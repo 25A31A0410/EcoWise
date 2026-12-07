@@ -1,9 +1,13 @@
+
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
-
-const users = require('../data/users')
+const User = require('../models/User')
 
 function createToken(userId) {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET is missing from .env')
+  }
+
   return jwt.sign(
     { userId: userId },
     process.env.JWT_SECRET,
@@ -15,7 +19,14 @@ async function registerUser(req, res) {
   try {
     const { name, email, password } = req.body
 
-    if (!name || !email || !password) {
+    if (
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !name.trim() ||
+      !email.trim() ||
+      !password
+    ) {
       return res.status(400).json({
         message: 'Name, email and password are required'
       })
@@ -27,11 +38,11 @@ async function registerUser(req, res) {
       })
     }
 
-    const normalizedEmail = email.toLowerCase().trim()
+    const normalizedEmail = email.trim().toLowerCase()
 
-    const existingUser = users.find(
-      (user) => user.email === normalizedEmail
-    )
+    const existingUser = await User.findOne({
+      email: normalizedEmail
+    })
 
     if (existingUser) {
       return res.status(409).json({
@@ -41,30 +52,33 @@ async function registerUser(req, res) {
 
     const hashedPassword = await bcrypt.hash(password, 10)
 
-    const newUser = {
-      id: users.length + 1,
+    const newUser = await User.create({
       name: name.trim(),
       email: normalizedEmail,
       password: hashedPassword
-    }
+    })
 
-    users.push(newUser)
+    const token = createToken(newUser._id.toString())
 
-    const token = createToken(newUser.id)
-
-    res.status(201).json({
+    return res.status(201).json({
       message: 'Registration successful',
       token,
       user: {
-        id: newUser.id,
+        id: newUser._id,
         name: newUser.name,
         email: newUser.email
       }
     })
   } catch (error) {
-    console.error(error)
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: 'An account with this email already exists'
+      })
+    }
 
-    res.status(500).json({
+    console.error('Registration error:', error.message)
+
+    return res.status(500).json({
       message: 'Unable to register user'
     })
   }
@@ -74,17 +88,24 @@ async function loginUser(req, res) {
   try {
     const { email, password } = req.body
 
-    if (!email || !password) {
+    if (
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !email.trim() ||
+      !password
+    ) {
       return res.status(400).json({
         message: 'Email and password are required'
       })
     }
 
-    const normalizedEmail = email.toLowerCase().trim()
+    const normalizedEmail = email.trim().toLowerCase()
 
-    const user = users.find(
-      (user) => user.email === normalizedEmail
-    )
+    // Password has select: false in User.js,
+    // so explicitly request it for login verification.
+    const user = await User.findOne({
+      email: normalizedEmail
+    }).select('+password')
 
     if (!user) {
       return res.status(401).json({
@@ -103,21 +124,21 @@ async function loginUser(req, res) {
       })
     }
 
-    const token = createToken(user.id)
+    const token = createToken(user._id.toString())
 
-    res.json({
+    return res.json({
       message: 'Login successful',
       token,
       user: {
-        id: user.id,
+        id: user._id,
         name: user.name,
         email: user.email
       }
     })
   } catch (error) {
-    console.error(error)
+    console.error('Login error:', error.message)
 
-    res.status(500).json({
+    return res.status(500).json({
       message: 'Unable to login'
     })
   }

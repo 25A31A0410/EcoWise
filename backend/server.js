@@ -1,4 +1,5 @@
 require('dotenv').config()
+const connectDB = require('./config/db')
 
 const express = require('express')
 const cors = require('cors')
@@ -32,8 +33,8 @@ app.use(notFound)
 
 app.use(errorHandler)
 
-app.listen(PORT, () => {
-  console.log(
-    `EcoWise backend running on http://localhost:${PORT}`
-  )
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`EcoWise backend running on http://localhost:${PORT}`)
+  })
 })
