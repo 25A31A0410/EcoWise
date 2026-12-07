@@ -1,15 +1,40 @@
-import { useState } from 'react'
-import products from '../data/products'
+import { useEffect, useState } from 'react'
+import { getProducts } from '../services/api'
 import getRecommendations from '../services/recommendation'
 import calculateEcoScore from '../services/ecoScore'
 
 function Recommendation() {
+
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   const [category, setCategory] = useState('')
   const [plasticFree, setPlasticFree] = useState(false)
   const [reusable, setReusable] = useState(false)
   const [maxPrice, setMaxPrice] = useState('')
   const [minEcoScore, setMinEcoScore] = useState('')
+
+  useEffect(() => {
+
+    async function loadProducts() {
+      try {
+        setLoading(true)
+        setError('')
+
+        const data = await getProducts()
+        setProducts(data)
+      } catch (err) {
+        console.error(err)
+        setError('Unable to load recommendations from the EcoWise server.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadProducts()
+
+  }, [])
 
   const recommendations = getRecommendations(
     products,
@@ -21,6 +46,25 @@ function Recommendation() {
       minEcoScore
     }
   )
+
+  if (loading) {
+    return (
+      <section className="recommendation-section">
+        <h2>🌱 Find Products for You</h2>
+        <p>Loading recommendations from the EcoWise server...</p>
+      </section>
+    )
+  }
+
+  if (error) {
+    return (
+      <section className="recommendation-section">
+        <h2>🌱 Find Products for You</h2>
+        <p>{error}</p>
+        <p>Please make sure the EcoWise backend is running.</p>
+      </section>
+    )
+  }
 
   return (
     <section className="recommendation-section">

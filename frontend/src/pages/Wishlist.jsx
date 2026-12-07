@@ -26,11 +26,19 @@ function Wishlist() {
   ] = useState(true)
 
 
+  const [
+    error,
+    setError
+  ] = useState('')
+
+
   async function loadWishlist() {
 
     try {
 
       setLoading(true)
+
+      setError('')
 
       const products =
         await getProducts()
@@ -50,11 +58,15 @@ function Wishlist() {
         savedProducts
       )
 
-    } catch (error) {
+    } catch (err) {
 
       console.error(
         'Unable to load wishlist:',
-        error
+        err
+      )
+
+      setError(
+        'Unable to load your wishlist from the EcoWise server.'
       )
 
     } finally {
@@ -107,6 +119,25 @@ function Wishlist() {
         <p>
           Loading your wishlist...
         </p>
+
+      </div>
+
+    )
+
+  }
+
+
+  if (error) {
+
+    return (
+
+      <div className="wishlist-page">
+
+        <h1>❤️ My Wishlist</h1>
+
+        <p>{error}</p>
+
+        <p>Please make sure the EcoWise backend is running.</p>
 
       </div>
 

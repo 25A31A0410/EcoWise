@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import IngredientInfo from '../components/IngredientInfo'
 import PackagingInfo from '../components/PackagingInfo'
 
+import { getProductById } from '../services/api'
 import calculateEcoScore from '../services/ecoScore'
 
 function ProductDetails() {
@@ -24,23 +25,15 @@ function ProductDetails() {
         setLoading(true)
         setError('')
 
-        const response = await fetch(
-          `http://localhost:5000/api/products/${id}`
-        )
-
-        if (!response.ok) {
-          throw new Error('Product not found')
-        }
-
-        const data = await response.json()
+        const data = await getProductById(id)
 
         setProduct(data)
 
-      } catch (error) {
+      } catch (err) {
 
-        console.error(error)
+        console.error(err)
 
-        setError('Product not found')
+        setError(err.message || 'Product not found')
 
       } finally {
 

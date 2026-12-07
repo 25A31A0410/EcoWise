@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5000/api'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 async function getProducts() {
 
@@ -12,7 +12,7 @@ async function getProducts() {
 
   const data = await response.json()
 
-  return data.products
+  return Array.isArray(data.products) ? data.products : []
 }
 
 async function getProductById(id) {
@@ -40,7 +40,7 @@ async function searchProducts(query) {
 
   const data = await response.json()
 
-  return data.products
+  return Array.isArray(data.products) ? data.products : []
 }
 
 export {

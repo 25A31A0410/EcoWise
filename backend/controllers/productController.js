@@ -1,51 +1,68 @@
-const products = require('../data/products')
+const Product = require('../models/Product')
 
-function getAllProducts(req, res) {
-  res.json({
-    products: products
-  })
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-function searchProducts(req, res) {
-  const query = (req.query.q || '').toLowerCase().trim()
-
-  if (!query) {
-    return res.json({
-      products: products
-    })
+async function getAllProducts(req, res, next) {
+  try {
+    const products = await Product.find({}).sort({ id: 1 }).lean()
+    return res.json({ products })
+  } catch (error) {
+    return next(error)
   }
-
-  const results = products.filter((product) => {
-    const name = (product.name || '').toLowerCase()
-    const category = (product.category || '').toLowerCase()
-    const description = (product.description || '').toLowerCase()
-
-    return (
-      name.includes(query) ||
-      category.includes(query) ||
-      description.includes(query)
-    )
-  })
-
-  res.json({
-    products: results
-  })
 }
 
-function getProductById(req, res) {
-  const id = Number(req.params.id)
+async function searchProducts(req, res, next) {
+  try {
+    const query = typeof req.query.q === 'string' ? req.query.q.trim() : ''
 
-  const product = products.find(
-    (product) => product.id === id
-  )
+    if (!query) {
+      const products = await Product.find({}).sort({ id: 1 }).lean()
+      return res.json({ products })
+    }
 
-  if (!product) {
-    return res.status(404).json({
-      message: 'Product not found'
+    const regex = new RegExp(escapeRegex(query), 'i')
+    const results = await Product.find({
+      $or: [
+        { name: regex },
+        { category: regex },
+        { description: regex },
+        { materialInfo: regex },
+        { materials: regex }
+      ]
     })
-  }
+      .sort({ id: 1 })
+      .lean()
 
-  res.json(product)
+    return res.json({ products: results })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+async function getProductById(req, res, next) {
+  try {
+    const id = Number(req.params.id)
+
+    if (!Number.isInteger(id)) {
+      return res.status(404).json({
+        message: 'Product not found'
+      })
+    }
+
+    const product = await Product.findOne({ id }).lean()
+
+    if (!product) {
+      return res.status(404).json({
+        message: 'Product not found'
+      })
+    }
+
+    return res.json(product)
+  } catch (error) {
+    return next(error)
+  }
 }
 
 module.exports = {

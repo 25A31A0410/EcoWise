@@ -1,11 +1,36 @@
-import { useState } from 'react'
-import products from '../data/products'
+import { useEffect, useState } from 'react'
+import { getProducts } from '../services/api'
 import calculateEcoScore from '../services/ecoScore'
 
 function Compare() {
 
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
   const [product1Id, setProduct1Id] = useState('')
   const [product2Id, setProduct2Id] = useState('')
+
+  useEffect(() => {
+
+    async function loadProducts() {
+      try {
+        setLoading(true)
+        setError('')
+
+        const data = await getProducts()
+        setProducts(data)
+      } catch (err) {
+        console.error(err)
+        setError('Unable to load products from the EcoWise server.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadProducts()
+
+  }, [])
 
   const product1 = products.find(
     (product) => product.id === Number(product1Id)
@@ -14,6 +39,25 @@ function Compare() {
   const product2 = products.find(
     (product) => product.id === Number(product2Id)
   )
+
+  if (loading) {
+    return (
+      <section className="compare-page">
+        <h1>Compare Products</h1>
+        <p>Loading products from the EcoWise server...</p>
+      </section>
+    )
+  }
+
+  if (error) {
+    return (
+      <section className="compare-page">
+        <h1>Compare Products</h1>
+        <p>{error}</p>
+        <p>Please make sure the EcoWise backend is running.</p>
+      </section>
+    )
+  }
 
   return (
     <section className="compare-page">
