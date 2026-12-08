@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react'
 import './App.css'
 
 import Navbar from './components/Navbar'
+import Footer from './components/Footer'
 import Hero from './components/Hero'
+import FeatureHighlights from './components/FeatureHighlights'
 import CategorySection from './components/CategorySection'
 import FeaturedProducts from './components/FeaturedProducts'
 import Filter from './components/Filter'
@@ -16,9 +18,7 @@ import Register from './pages/Register'
 import Login from './pages/Login'
 import Profile from './pages/Profile'
 
-
 function Home() {
-
   const location = useLocation()
 
   const [searchTerm, setSearchTerm] = useState('')
@@ -30,23 +30,31 @@ function Home() {
   const [minEcoScore, setMinEcoScore] = useState('')
 
   useEffect(() => {
-    if (location.hash === '#products') {
-      const el = document.getElementById('products')
+    if (location.hash === '#products' || location.hash === '#learn' || location.hash === '#recommendations') {
+      const targetId = location.hash.slice(1)
+      const el = document.getElementById(targetId)
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' })
       }
     }
   }, [location.hash])
 
+  function handleResetAllFilters() {
+    setSelectedCategory('')
+    setPlasticFreeOnly(false)
+    setReusableOnly(false)
+    setMaxPrice('')
+    setMinEcoScore('')
+  }
+
   return (
     <div>
+      <Hero searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
 
-      <Hero
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-      />
+      <FeatureHighlights />
 
       <CategorySection
+        selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
       />
 
@@ -59,9 +67,8 @@ function Home() {
         setMaxPrice={setMaxPrice}
         minEcoScore={minEcoScore}
         setMinEcoScore={setMinEcoScore}
+        onResetFilters={handleResetAllFilters}
       />
-
-      <Recommendation />
 
       <FeaturedProducts
         searchTerm={searchTerm}
@@ -72,67 +79,89 @@ function Home() {
         minEcoScore={minEcoScore}
       />
 
+      <Recommendation />
+
+      <section id="learn" className="learn-section">
+        <div className="eco-container">
+          <div className="section-header">
+            <span className="section-eyebrow">EcoScore Guide</span>
+            <h2>How EcoWise Evaluates Every Product</h2>
+            <p>
+              Each product is scored transparently out of 100 points across five
+              sustainability criteria.
+            </p>
+          </div>
+
+          <div className="learn-grid">
+            <div className="learn-pillar-card">
+              <span className="learn-pillar-points">30 pts</span>
+              <h3>Packaging</h3>
+              <p>
+                Rewards plastic-free and refillable packaging over conventional
+                containers.
+              </p>
+            </div>
+            <div className="learn-pillar-card">
+              <span className="learn-pillar-points">25 pts</span>
+              <h3>Reusable</h3>
+              <p>
+                Recognizes products built for repeated daily use instead of
+                single-use disposal.
+              </p>
+            </div>
+            <div className="learn-pillar-card">
+              <span className="learn-pillar-points">20 pts</span>
+              <h3>Refillable</h3>
+              <p>
+                Awards points when containers can be topped up rather than
+                replaced.
+              </p>
+            </div>
+            <div className="learn-pillar-card">
+              <span className="learn-pillar-points">15 pts</span>
+              <h3>Materials</h3>
+              <p>
+                Highlights bamboo, cotton, glass, stainless steel, and natural
+                plant fibers.
+              </p>
+            </div>
+            <div className="learn-pillar-card">
+              <span className="learn-pillar-points">10 pts</span>
+              <h3>Durability</h3>
+              <p>
+                Values long-lasting reusable and refillable designs that reduce
+                replacement waste.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }
 
-
 function App() {
-
   return (
     <BrowserRouter>
+      <div className="app-shell">
+        <Navbar />
 
-      <Navbar />
+        <main className="app-main">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/product/:id" element={<ProductDetails />} />
+            <Route path="/compare" element={<Compare />} />
+            <Route path="/wishlist" element={<Wishlist />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/profile" element={<Profile />} />
+          </Routes>
+        </main>
 
-      <Routes>
-
-        {/* Home Page */}
-        <Route
-          path="/"
-          element={<Home />}
-        />
-
-        {/* Product Details Page */}
-        <Route
-          path="/product/:id"
-          element={<ProductDetails />}
-        />
-
-        {/* Compare Page */}
-        <Route
-          path="/compare"
-          element={<Compare />}
-        />
-
-        {/* Wishlist Page */}
-        <Route
-          path="/wishlist"
-          element={<Wishlist />}
-        />
-
-        {/* Register Page */}
-        <Route
-          path="/register"
-          element={<Register />}
-        />
-
-        {/* Login Page */}
-        <Route
-          path="/login"
-          element={<Login />}
-        />
-
-        {/* Profile Page */}
-        <Route
-          path="/profile"
-          element={<Profile />}
-        />
-
-      </Routes>
-
+        <Footer />
+      </div>
     </BrowserRouter>
   )
 }
-
 
 export default App

@@ -42,7 +42,9 @@ function Register() {
 
       redirectTimerRef.current = setTimeout(() => {
         navigate('/login', {
-          state: { notice: 'Account created! Please log in with your credentials.' }
+          state: {
+            notice: 'Account created! Please log in with your credentials.'
+          }
         })
       }, 1000)
     } catch (err) {
@@ -54,55 +56,75 @@ function Register() {
   }
 
   return (
-    <div className="auth-page">
-      <h1>Create EcoWise Account 🌱</h1>
-
-      {error && (
-        <p className="status-message status-error" role="alert">
-          {error}
+    <div className="auth-wrapper">
+      <div className="auth-page">
+        <div className="auth-icon-circle" aria-hidden="true">
+          🌿
+        </div>
+        <h1>Create EcoWise Account</h1>
+        <p className="auth-subtitle">
+          Save sustainable favorites and keep your wishlist synced.
         </p>
-      )}
 
-      {successMessage && (
-        <p className="status-message status-success" role="status">
-          {successMessage} <Link to="/login">Go to Login</Link>
+        {error && (
+          <p className="status-message status-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {successMessage && (
+          <p className="status-message status-success" role="status">
+            {successMessage} <Link to="/login">Go to Login</Link>
+          </p>
+        )}
+
+        <form onSubmit={handleRegister}>
+          <div className="auth-field">
+            <label htmlFor="register-name">Full Name</label>
+            <input
+              id="register-name"
+              type="text"
+              placeholder="Enter your name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="register-email">Email</label>
+            <input
+              id="register-email"
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="register-password">Password</label>
+            <input
+              id="register-password"
+              type="password"
+              placeholder="Create a password (min 6 characters)"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              minLength={6}
+              required
+            />
+          </div>
+
+          <button type="submit" disabled={loading}>
+            {loading ? 'Creating account...' : 'Register'}
+          </button>
+        </form>
+
+        <p className="auth-footer-link">
+          Already have an account? <Link to="/login">Login</Link>
         </p>
-      )}
-
-      <form onSubmit={handleRegister}>
-        <input
-          type="text"
-          placeholder="Enter your name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-        />
-
-        <input
-          type="email"
-          placeholder="Enter your email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-
-        <input
-          type="password"
-          placeholder="Create a password (min 6 characters)"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          minLength={6}
-          required
-        />
-
-        <button type="submit" disabled={loading}>
-          {loading ? 'Creating account...' : 'Register'}
-        </button>
-      </form>
-
-      <p>
-        Already have an account? <Link to="/login">Login</Link>
-      </p>
+      </div>
     </div>
   )
 }

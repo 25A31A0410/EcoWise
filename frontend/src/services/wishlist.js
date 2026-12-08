@@ -96,6 +96,10 @@ async function fetchDbWishlist(token) {
   cachedToken = token
   cachedUserWishlist = wishlist
 
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('wishlistCacheReady'))
+  }
+
   return { wishlist, products }
 }
 

@@ -11,9 +11,7 @@ import {
   syncWishlist
 } from '../services/wishlist'
 
-
 function ProductCard(props) {
-
   const product = props.product || props
 
   const {
@@ -21,35 +19,23 @@ function ProductCard(props) {
     name,
     description,
     emoji,
+    category,
     price,
     plasticFree,
     reusable,
     refillable
   } = product
 
-
   const navigate = useNavigate()
   const location = useLocation()
 
+  const [wishlisted, setWishlisted] = useState(
+    id ? isInWishlist(id) : false
+  )
+  const [wishlistUpdating, setWishlistUpdating] = useState(false)
+  const [wishlistError, setWishlistError] = useState('')
 
-  const [wishlisted, setWishlisted] =
-    useState(
-      id ? isInWishlist(id) : false
-    )
-
-  const [wishlistUpdating, setWishlistUpdating] =
-    useState(false)
-
-  const [wishlistError, setWishlistError] =
-    useState('')
-
-
-  /*
-    Sync wishlist from backend when logged in
-    and update status across route changes.
-  */
   useEffect(() => {
-
     let cancelled = false
 
     async function refreshWishlist() {
@@ -64,9 +50,7 @@ function ProductCard(props) {
       }
 
       if (!cancelled) {
-        setWishlisted(
-          id ? isInWishlist(id) : false
-        )
+        setWishlisted(id ? isInWishlist(id) : false)
       }
     }
 
@@ -75,82 +59,35 @@ function ProductCard(props) {
     return () => {
       cancelled = true
     }
-
   }, [id, location.pathname])
 
-
-  /*
-    Listen for wishlist changes made
-    by another component.
-  */
   useEffect(() => {
-
     function updateWishlistStatus() {
-
-      setWishlisted(
-        id ? isInWishlist(id) : false
-      )
-
+      setWishlisted(id ? isInWishlist(id) : false)
     }
 
-
-    window.addEventListener(
-      'wishlistUpdated',
-      updateWishlistStatus
-    )
-
+    window.addEventListener('wishlistUpdated', updateWishlistStatus)
 
     return () => {
-
-      window.removeEventListener(
-        'wishlistUpdated',
-        updateWishlistStatus
-      )
-
+      window.removeEventListener('wishlistUpdated', updateWishlistStatus)
     }
-
   }, [id])
 
-
-  /*
-    Check again when the browser window
-    becomes active.
-  */
   useEffect(() => {
-
     function checkWishlist() {
-
-      setWishlisted(
-        id ? isInWishlist(id) : false
-      )
-
+      setWishlisted(id ? isInWishlist(id) : false)
     }
 
-
-    window.addEventListener(
-      'focus',
-      checkWishlist
-    )
-
+    window.addEventListener('focus', checkWishlist)
 
     return () => {
-
-      window.removeEventListener(
-        'focus',
-        checkWishlist
-      )
-
+      window.removeEventListener('focus', checkWishlist)
     }
-
   }, [id])
 
-
-  const ecoScore =
-    calculateEcoScore(product)
-
+  const ecoScore = calculateEcoScore(product)
 
   async function handleWishlist() {
-
     if (!id || wishlistUpdating) {
       return
     }
@@ -170,109 +107,75 @@ function ProductCard(props) {
     } finally {
       setWishlistUpdating(false)
     }
-
   }
 
-
   function handleViewDetails() {
-
     if (!id) {
       return
     }
-
     navigate(`/product/${id}`)
-
   }
 
-
   return (
-
-    <div className="product-card">
-
-      <div className="product-emoji">
-        {emoji || '🌱'}
+    <article className="product-card">
+      <div className="product-card-visual">
+        {category && <span className="product-category-tag">{category}</span>}
+        <span className="product-ecoscore-badge">🌱 {ecoScore}/100</span>
+        <div className="product-emoji">{emoji || '🌱'}</div>
       </div>
 
+      <h2>{name || 'Product name unavailable'}</h2>
 
-      <h2>
-        {name || 'Product name unavailable'}
-      </h2>
-
-
-      <p>
-        {description ||
-          'Product description unavailable.'}
+      <p className="product-card-desc">
+        {description || 'Product description unavailable.'}
       </p>
 
+      <div className="product-card-meta">
+        <span className="product-price">₹{price ?? 'N/A'}</span>
+        <span className="trait-chip">EcoScore {ecoScore}%</span>
+      </div>
 
-      <p>
-        <strong>Price:</strong>{' '}
-        ₹{price ?? 'N/A'}
-      </p>
+      <div className="product-score-bar-wrap" aria-hidden="true">
+        <div className="product-score-bar-track">
+          <div
+            className="product-score-bar-fill"
+            style={{ width: `${Math.min(100, Math.max(0, ecoScore))}%` }}
+          />
+        </div>
+      </div>
 
+      <div className="product-traits">
+        <span className={`trait-chip${plasticFree ? '' : ' trait-chip-muted'}`}>
+          {plasticFree ? '♻️ Plastic-free' : 'Plastic-free: No'}
+        </span>
+        <span className={`trait-chip${reusable ? '' : ' trait-chip-muted'}`}>
+          {reusable ? '🔄 Reusable' : 'Reusable: No'}
+        </span>
+        {refillable && <span className="trait-chip">🔁 Refillable</span>}
+      </div>
 
-      <p>
-        <strong>Eco Score:</strong>{' '}
-        {ecoScore}/100
-      </p>
+      <div className="product-card-actions">
+        <button type="button" onClick={handleViewDetails}>
+          View Details
+        </button>
 
-
-      <p>
-        <strong>Plastic-free:</strong>{' '}
-        {plasticFree
-          ? 'Yes ♻️'
-          : 'No'}
-      </p>
-
-
-      <p>
-        <strong>Reusable:</strong>{' '}
-        {reusable
-          ? 'Yes 🔄'
-          : 'No'}
-      </p>
-
-
-      {refillable && (
-
-        <p>
-          <strong>Refillable:</strong>{' '}
-          Yes 🔁
-        </p>
-
-      )}
-
-
-      <button
-        onClick={handleViewDetails}
-      >
-        View Details
-      </button>
-
-
-      <button
-        className="wishlist-button"
-        onClick={handleWishlist}
-        disabled={wishlistUpdating}
-      >
-
-        {wishlisted
-          ? '❤️ Remove from Wishlist'
-          : '🤍 Add to Wishlist'}
-
-      </button>
+        <button
+          type="button"
+          className={`wishlist-button${wishlisted ? ' is-saved' : ''}`}
+          onClick={handleWishlist}
+          disabled={wishlistUpdating}
+        >
+          {wishlisted ? '❤️ Remove from Wishlist' : '🤍 Add to Wishlist'}
+        </button>
+      </div>
 
       {wishlistError && (
         <p className="status-message status-error" role="alert">
           {wishlistError}
         </p>
       )}
-
-    </div>
-
+    </article>
   )
-
 }
-
 
 export default ProductCard

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getProducts } from '../services/api'
 import getRecommendations from '../services/recommendation'
 import calculateEcoScore from '../services/ecoScore'
 
 function Recommendation() {
-
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -16,7 +16,6 @@ function Recommendation() {
   const [minEcoScore, setMinEcoScore] = useState('')
 
   useEffect(() => {
-
     async function loadProducts() {
       try {
         setLoading(true)
@@ -33,185 +32,167 @@ function Recommendation() {
     }
 
     loadProducts()
-
   }, [])
 
-  const recommendations = getRecommendations(
-    products,
-    {
-      category,
-      plasticFree,
-      reusable,
-      maxPrice,
-      minEcoScore
-    }
-  )
+  const recommendations = getRecommendations(products, {
+    category,
+    plasticFree,
+    reusable,
+    maxPrice,
+    minEcoScore
+  })
 
   if (loading) {
     return (
-      <section className="recommendation-section">
-        <h2>🌱 Find Products for You</h2>
-        <p>Loading recommendations from the EcoWise server...</p>
+      <section id="recommendations" className="recommendation-band">
+        <div className="eco-container recommendation-section">
+          <div className="section-header">
+            <span className="section-eyebrow">Smart Match</span>
+            <h2>🌱 Find Products for You</h2>
+            <p>Loading recommendations from the EcoWise server...</p>
+          </div>
+        </div>
       </section>
     )
   }
 
   if (error) {
     return (
-      <section className="recommendation-section">
-        <h2>🌱 Find Products for You</h2>
-        <p>{error}</p>
-        <p>Please make sure the EcoWise backend is running.</p>
+      <section id="recommendations" className="recommendation-band">
+        <div className="eco-container recommendation-section">
+          <div className="section-header">
+            <span className="section-eyebrow">Smart Match</span>
+            <h2>🌱 Find Products for You</h2>
+          </div>
+          <div className="state-card">
+            <p className="status-message status-error" role="alert">
+              {error}
+            </p>
+            <p>Please make sure the EcoWise backend is running.</p>
+          </div>
+        </div>
       </section>
     )
   }
 
   return (
-    <section className="recommendation-section">
-
-      <h2>🌱 Find Products for You</h2>
-
-      <p>
-        Tell EcoWise what you are looking for and
-        we will find matching products.
-      </p>
-
-      <div className="recommendation-form">
-
-        <label>
-          Category
-
-          <select
-            value={category}
-            onChange={(event) =>
-              setCategory(event.target.value)
-            }
-          >
-            <option value="">All Categories</option>
-            <option value="Personal Care">Personal Care</option>
-            <option value="Haircare">Haircare</option>
-            <option value="Period Care">Period Care</option>
-            <option value="Home">Home</option>
-            <option value="Kitchen">Kitchen</option>
-            <option value="Lifestyle">Lifestyle</option>
-          </select>
-        </label>
-
-        <label className="recommendation-checkbox">
-
-          <input
-            type="checkbox"
-            checked={plasticFree}
-            onChange={(event) =>
-              setPlasticFree(event.target.checked)
-            }
-          />
-
-          Plastic-free
-        </label>
-
-        <label className="recommendation-checkbox">
-
-          <input
-            type="checkbox"
-            checked={reusable}
-            onChange={(event) =>
-              setReusable(event.target.checked)
-            }
-          />
-
-          Reusable
-        </label>
-
-        <label>
-          Maximum Price
-
-          <input
-            type="number"
-            placeholder="₹"
-            value={maxPrice}
-            onChange={(event) =>
-              setMaxPrice(event.target.value)
-            }
-          />
-        </label>
-
-        <label>
-          Minimum Eco Score
-
-          <input
-            type="number"
-            placeholder="0–100"
-            value={minEcoScore}
-            onChange={(event) =>
-              setMinEcoScore(event.target.value)
-            }
-          />
-        </label>
-
-      </div>
-
-      <div className="recommendation-results">
-
-        <h3>
-          Matching Products ({recommendations.length})
-        </h3>
-
-        {recommendations.length === 0 ? (
-
+    <section id="recommendations" className="recommendation-band">
+      <div className="eco-container recommendation-section">
+        <div className="section-header">
+          <span className="section-eyebrow">Personalized Discovery</span>
+          <h2>🌱 Find Products for You</h2>
           <p>
-            No products currently match your preferences.
-            Try changing some filters.
+            Tell EcoWise what you are looking for and we will find matching
+            products.
           </p>
+        </div>
 
-        ) : (
+        <div className="recommendation-form">
+          <label>
+            <span>Category</span>
+            <select
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+            >
+              <option value="">All Categories</option>
+              <option value="Personal Care">Personal Care</option>
+              <option value="Haircare">Haircare</option>
+              <option value="Period Care">Period Care</option>
+              <option value="Home">Home</option>
+              <option value="Kitchen">Kitchen</option>
+              <option value="Lifestyle">Lifestyle</option>
+              <option value="Stationery">Stationery</option>
+            </select>
+          </label>
 
-          <div className="recommendation-list">
+          <label className="recommendation-checkbox">
+            <input
+              type="checkbox"
+              checked={plasticFree}
+              onChange={(event) => setPlasticFree(event.target.checked)}
+            />
+            <span>Plastic-free</span>
+          </label>
 
-            {recommendations.map((product) => (
+          <label className="recommendation-checkbox">
+            <input
+              type="checkbox"
+              checked={reusable}
+              onChange={(event) => setReusable(event.target.checked)}
+            />
+            <span>Reusable</span>
+          </label>
 
-              <div
-                className="recommendation-card"
-                key={product.id}
-              >
+          <label>
+            <span>Maximum Price</span>
+            <input
+              type="number"
+              placeholder="₹"
+              value={maxPrice}
+              onChange={(event) => setMaxPrice(event.target.value)}
+            />
+          </label>
 
-                <div className="recommendation-emoji">
-                  {product.emoji}
+          <label>
+            <span>Minimum Eco Score</span>
+            <input
+              type="number"
+              placeholder="0–100"
+              value={minEcoScore}
+              onChange={(event) => setMinEcoScore(event.target.value)}
+            />
+          </label>
+        </div>
+
+        <div className="recommendation-results">
+          <h3 className="recommendation-results-title">
+            Matching Products ({recommendations.length})
+          </h3>
+
+          {recommendations.length === 0 ? (
+            <div className="state-card">
+              <p>
+                No products currently match your preferences. Try changing some
+                filters.
+              </p>
+            </div>
+          ) : (
+            <div className="recommendation-list">
+              {recommendations.map((product) => (
+                <div className="recommendation-card" key={product.id}>
+                  <div className="recommendation-card-top">
+                    <span className="recommendation-emoji">
+                      {product.emoji || '🌱'}
+                    </span>
+                    <span className="trait-chip">
+                      🌱 {calculateEcoScore(product)}/100
+                    </span>
+                  </div>
+
+                  <h3>{product.name}</h3>
+                  <p>{product.description}</p>
+
+                  <p>
+                    <strong>Price:</strong> ₹{product.price}
+                  </p>
+                  <p>
+                    <strong>Plastic-free:</strong>{' '}
+                    {product.plasticFree ? 'Yes ♻️' : 'No'} ·{' '}
+                    <strong>Reusable:</strong>{' '}
+                    {product.reusable ? 'Yes 🔄' : 'No'}
+                  </p>
+
+                  <div className="recommendation-card-link">
+                    <Link to={`/product/${product.id}`} className="btn-secondary">
+                      View Details
+                    </Link>
+                  </div>
                 </div>
-
-                <h3>{product.name}</h3>
-
-                <p>{product.description}</p>
-
-                <p>
-                  <strong>Price:</strong> ₹{product.price}
-                </p>
-
-                <p>
-                  <strong>Eco Score:</strong>{' '}
-                  {calculateEcoScore(product)}/100
-                </p>
-
-                <p>
-                  <strong>Plastic-free:</strong>{' '}
-                  {product.plasticFree ? 'Yes ♻️' : 'No'}
-                </p>
-
-                <p>
-                  <strong>Reusable:</strong>{' '}
-                  {product.reusable ? 'Yes 🔄' : 'No'}
-                </p>
-
-              </div>
-
-            ))}
-
-          </div>
-
-        )}
-
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-
     </section>
   )
 }

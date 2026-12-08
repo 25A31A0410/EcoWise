@@ -30,10 +30,7 @@ function Login() {
       }
 
       localStorage.setItem('ecowise_token', data.token)
-      localStorage.setItem(
-        'ecowise_user',
-        JSON.stringify(data.user)
-      )
+      localStorage.setItem('ecowise_user', JSON.stringify(data.user))
 
       window.dispatchEvent(new Event('ecowiseAuthChanged'))
 
@@ -54,46 +51,62 @@ function Login() {
   }
 
   return (
-    <div className="auth-page">
-      <h1>Welcome Back to EcoWise 🌱</h1>
-
-      {statusMessage && (
-        <p className="status-message status-success" role="status">
-          {statusMessage}
+    <div className="auth-wrapper">
+      <div className="auth-page">
+        <div className="auth-icon-circle" aria-hidden="true">
+          🌱
+        </div>
+        <h1>Welcome Back to EcoWise</h1>
+        <p className="auth-subtitle">
+          Log in to sync your wishlist across devices.
         </p>
-      )}
 
-      {error && (
-        <p className="status-message status-error" role="alert">
-          {error}
+        {statusMessage && (
+          <p className="status-message status-success" role="status">
+            {statusMessage}
+          </p>
+        )}
+
+        {error && (
+          <p className="status-message status-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <form onSubmit={handleLogin}>
+          <div className="auth-field">
+            <label htmlFor="login-email">Email</label>
+            <input
+              id="login-email"
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="login-password">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+          </div>
+
+          <button type="submit" disabled={loading}>
+            {loading ? 'Logging in...' : 'Login'}
+          </button>
+        </form>
+
+        <p className="auth-footer-link">
+          Don't have an account? <Link to="/register">Register</Link>
         </p>
-      )}
-
-      <form onSubmit={handleLogin}>
-        <input
-          type="email"
-          placeholder="Enter your email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-
-        <input
-          type="password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
-
-        <button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Login'}
-        </button>
-      </form>
-
-      <p>
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
+      </div>
     </div>
   )
 }

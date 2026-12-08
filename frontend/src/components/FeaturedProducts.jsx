@@ -4,7 +4,6 @@ import ProductCard from './ProductCard'
 import { getProducts } from '../services/api'
 import calculateEcoScore from '../services/ecoScore'
 
-
 function FeaturedProducts({
   searchTerm,
   selectedCategory,
@@ -13,232 +12,136 @@ function FeaturedProducts({
   maxPrice,
   minEcoScore
 }) {
-
   const [products, setProducts] = useState([])
-
-  const [loading, setLoading] =
-    useState(true)
-
-  const [error, setError] =
-    useState('')
-
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-
     async function loadProducts() {
-
       try {
-
         setLoading(true)
-
         setError('')
 
-        const data =
-          await getProducts()
-
+        const data = await getProducts()
         setProducts(data)
-
-      } catch (error) {
-
-        console.error(error)
-
-        setError(
-          'Unable to load products from the EcoWise server.'
-        )
-
+      } catch (err) {
+        console.error(err)
+        setError('Unable to load products from the EcoWise server.')
       } finally {
-
         setLoading(false)
-
       }
-
     }
 
     loadProducts()
-
   }, [])
 
+  const filteredProducts = products.filter((product) => {
+    const search = searchTerm.toLowerCase().trim()
 
-  const filteredProducts =
-    products.filter((product) => {
+    const matchesSearch =
+      search === '' ||
+      product.name?.toLowerCase().includes(search) ||
+      product.description?.toLowerCase().includes(search) ||
+      product.category?.toLowerCase().includes(search) ||
+      product.materialInfo?.toLowerCase().includes(search) ||
+      product.materials?.toLowerCase().includes(search)
 
-      const search =
-        searchTerm
-          .toLowerCase()
-          .trim()
+    const matchesCategory =
+      selectedCategory === '' || product.category === selectedCategory
 
+    const matchesPlasticFree =
+      !plasticFreeOnly || product.plasticFree === true
 
-      /*
-        Search through multiple product fields:
+    const matchesReusable = !reusableOnly || product.reusable === true
 
-        1. Product name
-        2. Description
-        3. Category
-        4. Material information
-      */
+    const matchesPrice =
+      maxPrice === '' || product.price <= Number(maxPrice)
 
-      const matchesSearch =
-        search === '' ||
+    const ecoScore = calculateEcoScore(product)
 
-        product.name
-          ?.toLowerCase()
-          .includes(search) ||
+    const matchesEcoScore =
+      minEcoScore === '' || ecoScore >= Number(minEcoScore)
 
-        product.description
-          ?.toLowerCase()
-          .includes(search) ||
-
-        product.category
-          ?.toLowerCase()
-          .includes(search) ||
-
-        product.materialInfo
-          ?.toLowerCase()
-          .includes(search) ||
-
-        product.materials
-          ?.toLowerCase()
-          .includes(search)
-
-
-      const matchesCategory =
-        selectedCategory === '' ||
-        product.category === selectedCategory
-
-
-      const matchesPlasticFree =
-        !plasticFreeOnly ||
-        product.plasticFree === true
-
-
-      const matchesReusable =
-        !reusableOnly ||
-        product.reusable === true
-
-
-      const matchesPrice =
-        maxPrice === '' ||
-        product.price <= Number(maxPrice)
-
-
-      const ecoScore =
-        calculateEcoScore(product)
-
-
-      const matchesEcoScore =
-        minEcoScore === '' ||
-        ecoScore >= Number(minEcoScore)
-
-
-      return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesPlasticFree &&
-        matchesReusable &&
-        matchesPrice &&
-        matchesEcoScore
-      )
-
-    })
-
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesPlasticFree &&
+      matchesReusable &&
+      matchesPrice &&
+      matchesEcoScore
+    )
+  })
 
   if (loading) {
-
     return (
-
       <section id="products" className="featured-products">
-
-        <h2>
-          🌱 EcoWise Products
-        </h2>
-
-        <p>
-          Loading products from the EcoWise server...
-        </p>
-
+        <div className="eco-container">
+          <div className="products-toolbar">
+            <div>
+              <h2>🌱 Featured Sustainable Products</h2>
+              <p>Loading products from the EcoWise server...</p>
+            </div>
+          </div>
+          <div className="state-card">
+            <p>Fetching verified eco-friendly products...</p>
+          </div>
+        </div>
       </section>
-
     )
-
   }
-
 
   if (error) {
-
     return (
-
       <section id="products" className="featured-products">
-
-        <h2>
-          🌱 EcoWise Products
-        </h2>
-
-        <p>
-          {error}
-        </p>
-
-        <p>
-          Please make sure the EcoWise backend is running.
-        </p>
-
+        <div className="eco-container">
+          <div className="products-toolbar">
+            <div>
+              <h2>🌱 Featured Sustainable Products</h2>
+            </div>
+          </div>
+          <div className="state-card">
+            <p className="status-message status-error" role="alert">
+              {error}
+            </p>
+            <p>Please make sure the EcoWise backend is running.</p>
+          </div>
+        </div>
       </section>
-
     )
-
   }
 
-
   return (
-
     <section id="products" className="featured-products">
-
-      <h2>
-        🌱 EcoWise Products
-      </h2>
-
-      <p>
-        Products loaded from the EcoWise backend.
-      </p>
-
-
-      {filteredProducts.length === 0 ? (
-
-        <div className="no-products">
-
-          <h3>
-            No products found
-          </h3>
-
-          <p>
-            Try changing your search or filters.
-          </p>
-
+      <div className="eco-container">
+        <div className="products-toolbar">
+          <div>
+            <h2>🌱 Featured Sustainable Products</h2>
+            <p>
+              {selectedCategory
+                ? `Showing category: ${selectedCategory}`
+                : 'Discover sustainable alternatives across everyday categories.'}
+            </p>
+          </div>
+          <span className="products-count-badge">
+            Showing {filteredProducts.length} of {products.length} products
+          </span>
         </div>
 
-      ) : (
-
-        <div className="product-grid">
-
-          {filteredProducts.map(
-            (product) => (
-
-              <ProductCard
-                key={product.id}
-                product={product}
-              />
-
-            )
-          )}
-
-        </div>
-
-      )}
-
+        {filteredProducts.length === 0 ? (
+          <div className="state-card no-products">
+            <h3>No products found</h3>
+            <p>Try changing your search or filters.</p>
+          </div>
+        ) : (
+          <div className="product-grid">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+      </div>
     </section>
-
   )
-
 }
-
 
 export default FeaturedProducts
