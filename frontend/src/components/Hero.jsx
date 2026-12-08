@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import AmbientNatureLayer from './AmbientNatureLayer'
 
 function Hero({ searchTerm, setSearchTerm }) {
   function handleSearchSubmit(event) {
@@ -11,6 +12,7 @@ function Hero({ searchTerm, setSearchTerm }) {
 
   return (
     <section className="hero-section">
+      <AmbientNatureLayer variant="hero" />
       <div className="eco-container hero-grid">
         <div className="hero-content">
           <span className="hero-badge">
@@ -79,18 +81,22 @@ function Hero({ searchTerm, setSearchTerm }) {
                 fill="#8FD196"
               />
               <path
+                className="hero-leaf-sway"
                 d="M66 154C66 118 92 98 122 96C106 116 102 142 118 164C94 170 72 166 66 154Z"
                 fill="#174D2A"
               />
               <path
+                className="hero-leaf-sway-alt"
                 d="M214 150C212 116 188 98 160 98C176 118 180 142 164 164C188 168 208 164 214 150Z"
                 fill="#2D8B4E"
               />
               <path
+                className="hero-leaf-sway"
                 d="M140 42C146 26 164 20 176 26C170 42 154 50 140 42Z"
                 fill="#087A3D"
               />
               <path
+                className="hero-leaf-sway-alt"
                 d="M140 42C132 28 116 24 106 32C112 46 126 52 140 42Z"
                 fill="#4CA760"
               />

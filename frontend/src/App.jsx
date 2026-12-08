@@ -10,6 +10,7 @@ import CategorySection from './components/CategorySection'
 import FeaturedProducts from './components/FeaturedProducts'
 import Filter from './components/Filter'
 import Recommendation from './components/Recommendation'
+import RevealSection from './components/RevealSection'
 
 import ProductDetails from './pages/ProductDetails'
 import Compare from './pages/Compare'
@@ -82,7 +83,7 @@ function Home() {
       <Recommendation />
 
       <section id="learn" className="learn-section">
-        <div className="eco-container">
+        <RevealSection className="eco-container">
           <div className="section-header">
             <span className="section-eyebrow">EcoScore Guide</span>
             <h2>How EcoWise Evaluates Every Product</h2>
@@ -134,7 +135,7 @@ function Home() {
               </p>
             </div>
           </div>
-        </div>
+        </RevealSection>
       </section>
     </div>
   )

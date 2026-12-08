@@ -1,3 +1,5 @@
+import RevealSection from './RevealSection'
+
 const CATEGORIES = [
   {
     value: '',
@@ -102,7 +104,7 @@ const CATEGORIES = [
 function CategorySection({ selectedCategory = '', setSelectedCategory }) {
   return (
     <section className="categories-section">
-      <div className="eco-container">
+      <RevealSection className="eco-container">
         <div className="section-header">
           <span className="section-eyebrow">Popular Categories</span>
           <h2>Explore Sustainable Categories</h2>
@@ -131,7 +133,7 @@ function CategorySection({ selectedCategory = '', setSelectedCategory }) {
             )
           })}
         </div>
-      </div>
+      </RevealSection>
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import AmbientNatureLayer from '../components/AmbientNatureLayer'
 import { getProducts } from '../services/api'
 import calculateEcoScore from '../services/ecoScore'
 
@@ -42,6 +43,7 @@ function Compare() {
   return (
     <section className="compare-page">
       <div className="page-band-header">
+        <AmbientNatureLayer variant="band" />
         <div className="eco-container">
           <span className="section-eyebrow">Side-by-Side Analysis</span>
           <h1>Compare Products</h1>

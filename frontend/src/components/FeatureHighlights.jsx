@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
+import AmbientNatureLayer from './AmbientNatureLayer'
+import RevealSection from './RevealSection'
 
 function FeatureHighlights() {
   return (
     <section className="features-band" aria-label="EcoWise core features">
-      <div className="eco-container">
+      <AmbientNatureLayer variant="band" />
+      <RevealSection className="eco-container">
         <div className="section-header">
           <span className="section-eyebrow">Why EcoWise</span>
           <h2>Everything You Need for Smarter Swaps</h2>
@@ -93,7 +96,7 @@ function FeatureHighlights() {
             <span className="feature-link-text">See how it works →</span>
           </Link>
         </div>
-      </div>
+      </RevealSection>
     </section>
   )
 }

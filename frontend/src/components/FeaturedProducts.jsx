@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ProductCard from './ProductCard'
+import RevealSection from './RevealSection'
 
 import { getProducts } from '../services/api'
 import calculateEcoScore from '../services/ecoScore'
@@ -112,7 +113,7 @@ function FeaturedProducts({
 
   return (
     <section id="products" className="featured-products">
-      <div className="eco-container">
+      <RevealSection className="eco-container">
         <div className="products-toolbar">
           <div>
             <h2>🌱 Featured Sustainable Products</h2>
@@ -139,7 +140,7 @@ function FeaturedProducts({
             ))}
           </div>
         )}
-      </div>
+      </RevealSection>
     </section>
   )
 }

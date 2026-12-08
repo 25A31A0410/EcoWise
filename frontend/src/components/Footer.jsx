@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+import AmbientNatureLayer from './AmbientNatureLayer'
 
 function Footer() {
   return (
     <footer className="site-footer">
+      <AmbientNatureLayer variant="footer" />
       <div className="eco-container">
         <div className="footer-grid">
           <div className="footer-brand">

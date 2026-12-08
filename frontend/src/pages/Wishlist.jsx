@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import ProductCard from '../components/ProductCard'
+import AmbientNatureLayer from '../components/AmbientNatureLayer'
 import { getToken } from '../services/auth'
 import { fetchWishlistProducts } from '../services/wishlist'
 
@@ -55,6 +56,7 @@ function Wishlist() {
   return (
     <div className="wishlist-page">
       <div className="page-band-header">
+        <AmbientNatureLayer variant="band" />
         <div className="eco-container">
           <span className="section-eyebrow">Saved Choices</span>
           <h1>❤️ My Wishlist</h1>

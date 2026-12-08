@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import AmbientNatureLayer from './AmbientNatureLayer'
+import RevealSection from './RevealSection'
 import { getProducts } from '../services/api'
 import getRecommendations from '../services/recommendation'
 import calculateEcoScore from '../services/ecoScore'
@@ -77,7 +79,8 @@ function Recommendation() {
 
   return (
     <section id="recommendations" className="recommendation-band">
-      <div className="eco-container recommendation-section">
+      <AmbientNatureLayer variant="band" />
+      <RevealSection className="eco-container recommendation-section">
         <div className="section-header">
           <span className="section-eyebrow">Personalized Discovery</span>
           <h2>🌱 Find Products for You</h2>
@@ -192,7 +195,7 @@ function Recommendation() {
             </div>
           )}
         </div>
-      </div>
+      </RevealSection>
     </section>
   )
 }
