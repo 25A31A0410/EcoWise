@@ -40,6 +40,9 @@ function ProductCard(props) {
   const [wishlistUpdating, setWishlistUpdating] =
     useState(false)
 
+  const [wishlistError, setWishlistError] =
+    useState('')
+
 
   /*
     Sync wishlist from backend when logged in
@@ -54,7 +57,9 @@ function ProductCard(props) {
         try {
           await syncWishlist()
         } catch (error) {
-          console.error('Wishlist sync error:', error)
+          if (!cancelled) {
+            console.error('Wishlist sync error:', error)
+          }
         }
       }
 
@@ -151,6 +156,7 @@ function ProductCard(props) {
     }
 
     setWishlistUpdating(true)
+    setWishlistError('')
 
     try {
       if (wishlisted) {
@@ -160,7 +166,7 @@ function ProductCard(props) {
       }
     } catch (error) {
       console.error('Wishlist update failed:', error)
-      alert(error.message || 'Unable to update wishlist')
+      setWishlistError(error.message || 'Unable to update wishlist')
     } finally {
       setWishlistUpdating(false)
     }
@@ -255,6 +261,12 @@ function ProductCard(props) {
           : '🤍 Add to Wishlist'}
 
       </button>
+
+      {wishlistError && (
+        <p className="status-message status-error" role="alert">
+          {wishlistError}
+        </p>
+      )}
 
     </div>
 

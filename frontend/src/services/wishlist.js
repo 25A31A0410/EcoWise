@@ -10,6 +10,7 @@ let cachedToken = null
 let cachedUserWishlist = null
 let inFlightSync = null
 let inFlightMerge = null
+let isPageUnloading = false
 
 function clearUserWishlistCache() {
   cachedToken = null
@@ -20,6 +21,12 @@ function clearUserWishlistCache() {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('ecowiseLogout', clearUserWishlistCache)
+  window.addEventListener('pagehide', () => {
+    isPageUnloading = true
+  })
+  window.addEventListener('pageshow', () => {
+    isPageUnloading = false
+  })
 }
 
 function getGuestWishlist() {
@@ -185,9 +192,16 @@ async function syncWishlist(force = false) {
   }
 
   inFlightSync = (async () => {
-    const { wishlist } = await fetchDbWishlist(token)
-    window.dispatchEvent(new Event('wishlistUpdated'))
-    return wishlist
+    try {
+      const { wishlist } = await fetchDbWishlist(token)
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      return wishlist
+    } catch (error) {
+      if (isPageUnloading || error?.name === 'AbortError') {
+        return Array.isArray(cachedUserWishlist) ? cachedUserWishlist : []
+      }
+      throw error
+    }
   })()
 
   try {

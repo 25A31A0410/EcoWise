@@ -65,7 +65,7 @@ async function addToWishlist(req, res, next) {
     const updatedUser = await User.findByIdAndUpdate(
       req.userId,
       { $addToSet: { wishlist: productId } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean()
 
     return res.status(alreadyInWishlist ? 200 : 201).json({
@@ -93,7 +93,7 @@ async function removeFromWishlist(req, res, next) {
     const updatedUser = await User.findByIdAndUpdate(
       req.userId,
       { $pull: { wishlist: productId } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean()
 
     if (!updatedUser) {

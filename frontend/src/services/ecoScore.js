@@ -1,10 +1,10 @@
 function calculateEcoScoreBreakdown(product) {
 
-  let packagingScore = 0
+  let packagingScore
   let reusableScore = 0
   let refillableScore = 0
-  let materialScore = 0
-  let durabilityScore = 0
+  let materialScore
+  let durabilityScore
 
   // Packaging — 30 points
   if (product.plasticFree) {

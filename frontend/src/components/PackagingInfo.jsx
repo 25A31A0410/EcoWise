@@ -1,6 +1,6 @@
 function PackagingInfo({ product }) {
 
-  let packagingMessage = ''
+  let packagingMessage
 
   if (product.refillable) {
     packagingMessage =

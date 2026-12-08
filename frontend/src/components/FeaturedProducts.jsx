@@ -146,7 +146,7 @@ function FeaturedProducts({
 
     return (
 
-      <section className="featured-products">
+      <section id="products" className="featured-products">
 
         <h2>
           🌱 EcoWise Products
@@ -167,7 +167,7 @@ function FeaturedProducts({
 
     return (
 
-      <section className="featured-products">
+      <section id="products" className="featured-products">
 
         <h2>
           🌱 EcoWise Products
@@ -190,7 +190,7 @@ function FeaturedProducts({
 
   return (
 
-    <section className="featured-products">
+    <section id="products" className="featured-products">
 
       <h2>
         🌱 EcoWise Products

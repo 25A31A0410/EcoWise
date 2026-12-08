@@ -80,6 +80,7 @@ function logoutUser() {
   localStorage.removeItem('ecowise_user')
 
   window.dispatchEvent(new Event('ecowiseLogout'))
+  window.dispatchEvent(new Event('ecowiseAuthChanged'))
   window.dispatchEvent(new Event('wishlistUpdated'))
 }
 

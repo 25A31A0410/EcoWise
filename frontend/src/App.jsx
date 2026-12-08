@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { useState } from 'react'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 import Navbar from './components/Navbar'
@@ -19,6 +19,8 @@ import Profile from './pages/Profile'
 
 function Home() {
 
+  const location = useLocation()
+
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
 
@@ -27,10 +29,17 @@ function Home() {
   const [maxPrice, setMaxPrice] = useState('')
   const [minEcoScore, setMinEcoScore] = useState('')
 
+  useEffect(() => {
+    if (location.hash === '#products') {
+      const el = document.getElementById('products')
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' })
+      }
+    }
+  }, [location.hash])
+
   return (
     <div>
-
-      <Navbar />
 
       <Hero
         searchTerm={searchTerm}
@@ -72,6 +81,8 @@ function App() {
 
   return (
     <BrowserRouter>
+
+      <Navbar />
 
       <Routes>
 
